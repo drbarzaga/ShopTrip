@@ -89,7 +89,9 @@ import { TripDaysRemainingBadge } from "@/components/trip-days-remaining-badge";
 import { TrackTripView } from "./track-view";
 import { AISuggestionsBanner } from "@/components/ai-suggestions-banner";
 import { getTripSuggestionsBySlug } from "@/actions/ai/suggestions";
-import { TripCityImage } from "@/components/trip-city-image";
+import { TripChecklist } from "@/components/trip-checklist";
+import { getTripChecklistItems } from "@/actions/trip-checklist";
+import { TripHeaderCover } from "@/components/trip-header-cover";
 
 function formatDate(date: Date | null): string {
   if (!date) return "No establecida";
@@ -126,6 +128,7 @@ export default async function TripDetailPage({
   }
 
   const items = await getTripItems(tripData.id);
+  const checklistItems = await getTripChecklistItems(tripData.id);
 
   // Obtener el rol del usuario en la organización del viaje
   const userRole = await getUserRoleInTripOrganization(
@@ -180,6 +183,20 @@ export default async function TripDetailPage({
   return (
     <div className="min-h-screen bg-background pb-16">
       <TrackTripView tripId={tripData.id} tripName={tripData.name} />
+      
+      {/* Header Cover con imagen de fondo */}
+      <TripHeaderCover
+        trip={{
+          id: tripData.id,
+          name: tripData.name,
+          destination: tripData.destination,
+          startDate: tripData.startDate,
+          endDate: tripData.endDate,
+        }}
+        canEdit={canEdit}
+        canDelete={canDelete}
+      />
+      
       <div className="container mx-auto py-4 px-4 max-w-2xl lg:max-w-4xl xl:max-w-5xl sm:py-6 sm:px-6">
         {/* Breadcrumbs */}
         <Breadcrumbs
@@ -188,84 +205,6 @@ export default async function TripDetailPage({
             { label: tripData.name },
           ]}
         />
-
-        {/* Header */}
-        <div className="mb-6">
-          <Link href="/trips">
-            <Button variant="ghost" size="sm" className="mb-3">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a Viajes
-            </Button>
-          </Link>
-          <div className="flex items-start justify-between gap-3 sm:gap-4 mb-3">
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              <TripCityImage destination={tripData.destination} size="md" />
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex-1 min-w-0">
-                {tripData.name}
-              </h1>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <RefreshButton />
-              {canEdit && (
-                <EditTripDialog
-                  trip={{
-                    id: tripData.id,
-                    name: tripData.name,
-                    destination: tripData.destination,
-                    startDate: tripData.startDate,
-                    endDate: tripData.endDate,
-                  }}
-                />
-              )}
-              {canDelete && (
-                <DeleteTripDialog
-                  tripId={tripData.id}
-                  tripName={tripData.name}
-                />
-              )}
-            </div>
-          </div>
-          {/* Primera línea: Ubicación y Días restantes */}
-          <div className="flex items-center justify-between gap-2 mb-2">
-            {tripData.destination ? (
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 shrink-0" />
-                <span className="truncate">{tripData.destination}</span>
-              </div>
-            ) : (
-              <div />
-            )}
-            {/* Días restantes - derecha en móvil */}
-            <div className="sm:hidden">
-              <TripDaysRemainingBadge startDate={tripData.startDate} />
-            </div>
-          </div>
-          {/* Segunda línea: Fechas y Días restantes (web) */}
-          <div className="flex items-center justify-between sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-sm text-muted-foreground">
-            {/* Fechas - en móvil: inicio izquierda, fin derecha */}
-            <div className="flex items-center justify-between sm:flex-row sm:items-center sm:gap-4 sm:justify-start flex-1">
-              {tripData.startDate && (
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 shrink-0" />
-                  <span>{formatDate(tripData.startDate)}</span>
-                </div>
-              )}
-              {tripData.endDate && tripData.startDate && (
-                <span className="hidden sm:inline">→</span>
-              )}
-              {tripData.endDate && (
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 shrink-0" />
-                  <span>{formatDate(tripData.endDate)}</span>
-                </div>
-              )}
-            </div>
-            {/* Días restantes - alineado a la derecha en web */}
-            <div className="hidden sm:block">
-              <TripDaysRemainingBadge startDate={tripData.startDate} />
-            </div>
-          </div>
-        </div>
 
         {/* Stats */}
         <TripStatsCards
@@ -281,6 +220,15 @@ export default async function TripDetailPage({
           tripData.startDate && (
             <AISuggestionsBanner suggestions={suggestions} />
           )}
+
+        {/* Checklist */}
+        <div className="space-y-4 mt-4">
+          <TripChecklist
+            tripId={tripData.id}
+            items={checklistItems}
+            canEdit={canEdit}
+          />
+        </div>
 
         {/* Items List */}
         <div className="space-y-4 mt-4">

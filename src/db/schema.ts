@@ -201,6 +201,33 @@ export const tripItem = pgTable(
   ]
 );
 
+export const tripChecklistItem = pgTable(
+  "trip_checklist_item",
+  {
+    id: text("id").primaryKey(),
+    tripId: text("trip_id")
+      .notNull()
+      .references(() => trip.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    completed: boolean("completed").default(false).notNull(),
+    completedAt: timestamp("completed_at"),
+    completedBy: text("completed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    order: integer("order").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("tripChecklistItem_tripId_idx").on(table.tripId),
+    index("tripChecklistItem_completed_idx").on(table.completed),
+    index("tripChecklistItem_completedBy_idx").on(table.completedBy),
+  ]
+);
+
 // -------------------------------- End of Trips Tables --------------------------------
 
 // -------------------------------- FCM Tokens Table --------------------------------
@@ -317,6 +344,30 @@ export const reminder = pgTable(
 
 // -------------------------------- End of Reminders Table --------------------------------
 
+// -------------------------------- Dashboard Trip Preferences Table (Deprecated) --------------------------------
+// Esta tabla es antigua y no se usa en el código actual
+// Se preserva temporalmente para evitar pérdida de datos
+// TODO: Verificar si tiene datos importantes y migrarlos o eliminarla
+
+export const dashboardTripPreferences = pgTable(
+  "dashboard_trip_preferences",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Campos genéricos para preservar cualquier estructura existente
+    preferences: text("preferences"), // JSON string si es necesario
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [
+    index("dashboard_trip_preferences_userId_idx").on(table.userId),
+  ]
+);
+
+// -------------------------------- End of Dashboard Trip Preferences Table --------------------------------
+
 // -------------------------------- Relations ---------------------------------------------------
 
 export const userRelations = relations(user, ({ many, one }) => ({
@@ -355,6 +406,7 @@ export const tripRelations = relations(trip, ({ one, many }) => ({
     references: [organization.id],
   }),
   items: many(tripItem),
+  checklistItems: many(tripChecklistItem),
   reminders: many(reminder),
 }));
 
@@ -372,6 +424,18 @@ export const tripItemRelations = relations(tripItem, ({ one }) => ({
     fields: [tripItem.purchasedBy],
     references: [user.id],
     relationName: "purchasedBy",
+  }),
+}));
+
+export const tripChecklistItemRelations = relations(tripChecklistItem, ({ one }) => ({
+  trip: one(trip, {
+    fields: [tripChecklistItem.tripId],
+    references: [trip.id],
+  }),
+  completedByUser: one(user, {
+    fields: [tripChecklistItem.completedBy],
+    references: [user.id],
+    relationName: "completedBy",
   }),
 }));
 
@@ -415,5 +479,7 @@ export const schema = {
   invitation,
   trip,
   tripItem,
+  tripChecklistItem,
+  dashboardTripPreferences,
   fcmToken,
 };

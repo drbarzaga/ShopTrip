@@ -1,24 +1,10 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { getDaysUntilTrip } from "@/lib/utils";
 
 interface TripDaysRemainingBadgeProps {
   startDate: Date | null;
-}
-
-function getDaysUntilTrip(startDate: Date | null): number | null {
-  if (!startDate) return null;
-  
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  const tripDate = new Date(startDate);
-  tripDate.setHours(0, 0, 0, 0);
-  
-  const diffTime = tripDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  
-  return diffDays;
 }
 
 function formatDaysRemaining(days: number): string {

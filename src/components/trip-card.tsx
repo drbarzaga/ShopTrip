@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, MapPin, Calendar, Plane } from "lucide-react";
 import type { ViewMode } from "@/components/view-selector";
-import { cn } from "@/lib/utils";
+import { cn, formatTripDate, getDaysUntilTrip } from "@/lib/utils";
 import { useCityImage } from "@/hooks/use-city-image";
 
 interface TripCardProps {
@@ -21,35 +21,6 @@ interface TripCardProps {
   view?: ViewMode;
 }
 
-function formatDate(date: Date | null): string {
-  if (!date) return "No establecida";
-  // Usar los componentes de fecha directamente para evitar problemas de zona horaria
-  const dateObj = new Date(date);
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const day = dateObj.getDate();
-  // Crear una nueva fecha con los componentes locales para formatear
-  return new Intl.DateTimeFormat("es-ES", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(year, month, day));
-}
-
-function getDaysUntilTrip(startDate: Date | null): number | null {
-  if (!startDate) return null;
-  
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  const tripDate = new Date(startDate);
-  tripDate.setHours(0, 0, 0, 0);
-  
-  const diffTime = tripDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  
-  return diffDays;
-}
 
 function formatDaysRemaining(days: number): string {
   if (days < 0) {
@@ -244,14 +215,14 @@ export function TripCard({ trip, view = "list" }: TripCardProps) {
               {trip.startDate && (
                 <div className="flex items-center gap-1.5">
                   <Calendar className={cn("h-4 w-4 shrink-0", imageUrl && "text-white")} />
-                  <span>{formatDate(trip.startDate)}</span>
+                  <span>{formatTripDate(trip.startDate)}</span>
                 </div>
               )}
               {trip.endDate && trip.startDate && <span>→</span>}
               {trip.endDate && (
                 <div className="flex items-center gap-1.5">
                   <Calendar className={cn("h-4 w-4 shrink-0", imageUrl && "text-white")} />
-                  <span>{formatDate(trip.endDate)}</span>
+                  <span>{formatTripDate(trip.endDate)}</span>
                 </div>
               )}
             </div>
@@ -382,7 +353,7 @@ export function TripCard({ trip, view = "list" }: TripCardProps) {
                   {trip.startDate && (
                     <div className="flex items-center gap-1.5">
                       <Calendar className="h-4 w-4 shrink-0" />
-                      <span>{formatDate(trip.startDate)}</span>
+                      <span>{formatTripDate(trip.startDate)}</span>
                     </div>
                   )}
                   {trip.endDate && trip.startDate && (
@@ -391,7 +362,7 @@ export function TripCard({ trip, view = "list" }: TripCardProps) {
                   {trip.endDate && (
                     <div className="flex items-center gap-1.5">
                       <Calendar className="h-4 w-4 shrink-0" />
-                      <span>{formatDate(trip.endDate)}</span>
+                      <span>{formatTripDate(trip.endDate)}</span>
                     </div>
                   )}
                 </div>

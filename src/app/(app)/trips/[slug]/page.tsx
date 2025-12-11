@@ -92,22 +92,7 @@ import { getTripSuggestionsBySlug } from "@/actions/ai/suggestions";
 import { TripChecklist } from "@/components/trip-checklist";
 import { getTripChecklistItems } from "@/actions/trip-checklist";
 import { TripHeaderCover } from "@/components/trip-header-cover";
-
-function formatDate(date: Date | null): string {
-  if (!date) return "No establecida";
-  // Usar los componentes de fecha directamente para evitar problemas de zona horaria
-  const dateObj = new Date(date);
-  // Extraer año, mes y día usando métodos locales para mantener la fecha original
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const day = dateObj.getDate();
-  // Crear una nueva fecha con los componentes locales para formatear
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(year, month, day));
-}
+import { formatTripDate } from "@/lib/utils";
 
 export default async function TripDetailPage({
   params,

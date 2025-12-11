@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCityImage } from "@/hooks/use-city-image";
-import { cn } from "@/lib/utils";
+import { cn, formatTripDate, getDaysUntilTrip } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -17,20 +17,6 @@ import { TripCityImage } from "@/components/trip-city-image";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { DeleteTripDialog } from "@/components/delete-trip-dialog";
 
-function getDaysUntilTrip(startDate: Date | null): number | null {
-  if (!startDate) return null;
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const tripDate = new Date(startDate);
-  tripDate.setHours(0, 0, 0, 0);
-
-  const diffTime = tripDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-  return diffDays;
-}
 
 function formatDaysRemaining(days: number): string {
   if (days < 0) {
@@ -82,21 +68,6 @@ interface TripHeaderCoverProps {
   canDelete: boolean;
 }
 
-function formatDate(date: Date | null): string {
-  if (!date) return "No establecida";
-  // Usar los componentes de fecha directamente para evitar problemas de zona horaria
-  const dateObj = new Date(date);
-  // Extraer año, mes y día usando métodos locales para mantener la fecha original
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const day = dateObj.getDate();
-  // Crear una nueva fecha con los componentes locales para formatear
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(year, month, day));
-}
 
 export function TripHeaderCover({
   trip,
@@ -226,7 +197,7 @@ export function TripHeaderCover({
                   <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-md sm:rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 border border-white/20">
                     <Calendar className="h-3 w-3 sm:h-4 sm:w-4 shrink-0" />
                     <span className="text-xs sm:text-sm md:text-base font-medium">
-                      {formatDate(trip.startDate)}
+                      {formatTripDate(trip.startDate, "en-US")}
                     </span>
                   </div>
                 )}
@@ -239,7 +210,7 @@ export function TripHeaderCover({
                   <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-md sm:rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 border border-white/20">
                     <Calendar className="h-3 w-3 sm:h-4 sm:w-4 shrink-0" />
                     <span className="text-xs sm:text-sm md:text-base font-medium">
-                      {formatDate(trip.endDate)}
+                      {formatTripDate(trip.endDate, "en-US")}
                     </span>
                   </div>
                 )}

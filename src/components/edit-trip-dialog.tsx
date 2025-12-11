@@ -42,11 +42,13 @@ export function EditTripDialog({
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-  const [state, setState] = useState<ActionResult<{ slug: string }> | null>(null);
+  const [state, setState] = useState<ActionResult<{ slug: string }> | null>(
+    null
+  );
 
   const handleSubmit = async (formData: FormData) => {
     formData.append("tripId", trip.id);
-    
+
     startTransition(async () => {
       const result = await updateTripAction(state, formData);
       setState(result);
@@ -57,7 +59,7 @@ export function EditTripDialog({
         });
         setOpen(false);
         setState(null);
-        
+
         if (onSuccess) {
           onSuccess();
         } else {
@@ -187,4 +189,3 @@ export function EditTripDialog({
     </Dialog>
   );
 }
-

@@ -9,7 +9,7 @@ interface TripDaysRemainingBadgeProps {
 
 function formatDaysRemaining(days: number): string {
   if (days < 0) {
-    return `Hace ${Math.abs(days)} día${Math.abs(days) !== 1 ? 's' : ''}`;
+    return `Hace ${Math.abs(days)} día${Math.abs(days) !== 1 ? "s" : ""}`;
   }
   if (days === 0) {
     return "Hoy";
@@ -20,13 +20,15 @@ function formatDaysRemaining(days: number): string {
   return `${days} días restantes`;
 }
 
-export function TripDaysRemainingBadge({ startDate }: TripDaysRemainingBadgeProps) {
+export function TripDaysRemainingBadge({
+  startDate,
+}: TripDaysRemainingBadgeProps) {
   const daysRemaining = getDaysUntilTrip(startDate);
-  
+
   if (daysRemaining === null) {
     return null;
   }
-  
+
   return (
     <Badge
       variant="outline"
@@ -44,4 +46,3 @@ export function TripDaysRemainingBadge({ startDate }: TripDaysRemainingBadgeProp
     </Badge>
   );
 }
-

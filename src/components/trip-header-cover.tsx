@@ -17,7 +17,6 @@ import { TripCityImage } from "@/components/trip-city-image";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { DeleteTripDialog } from "@/components/delete-trip-dialog";
 
-
 function formatDaysRemaining(days: number): string {
   if (days < 0) {
     return `Hace ${Math.abs(days)} día${Math.abs(days) !== 1 ? "s" : ""}`;
@@ -67,7 +66,6 @@ interface TripHeaderCoverProps {
   canEdit: boolean;
   canDelete: boolean;
 }
-
 
 export function TripHeaderCover({
   trip,

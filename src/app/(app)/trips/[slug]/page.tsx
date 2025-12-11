@@ -168,7 +168,7 @@ export default async function TripDetailPage({
   return (
     <div className="min-h-screen bg-background pb-16">
       <TrackTripView tripId={tripData.id} tripName={tripData.name} />
-      
+
       {/* Header Cover con imagen de fondo */}
       <TripHeaderCover
         trip={{
@@ -181,7 +181,7 @@ export default async function TripDetailPage({
         canEdit={canEdit}
         canDelete={canDelete}
       />
-      
+
       <div className="container mx-auto py-4 px-4 max-w-2xl lg:max-w-4xl xl:max-w-5xl sm:py-6 sm:px-6">
         {/* Breadcrumbs */}
         <Breadcrumbs
